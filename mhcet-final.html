@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MHCET Law Tracker · Dark Mode</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #0a0c10;
+            color: #e1e7f0;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* header with glow */
+        .header {
+            margin-bottom: 32px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .glow-dot {
+            width: 8px;
+            height: 8px;
+            background: #3b82f6;
+            border-radius: 50%;
+            box-shadow: 0 0 12px #3b82f6;
+            animation: pulse 2s infinite;
+        }
+
+        /* dashboard cards */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: #13161c;
+            border: 1px solid #23262e;
+            border-radius: 20px;
+            padding: 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: slideUp 0.5s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+
+        .stat-card:hover {
+            border-color: #3b82f6;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.8);
+        }
+
+        .stat-card:hover::before {
+            transform: translateX(0);
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            line-height: 1.2;
+        }
+
+        .stat-trend {
+            font-size: 0.85rem;
+            color: #10b981;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* subjects grid */
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .subject-card {
+            background: #13161c;
+            border: 1px solid #23262e;
+            border-radius: 24px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .subject-card:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 20px 32px -12px rgba(59, 130, 246, 0.15);
+        }
+
+        .subject-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            cursor: pointer;
+            padding: 8px 0;
+        }
+
+        .subject-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subject-title h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        .expand-icon {
+            color: #3b82f6;
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .subject-card.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+
+        .progress-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .progress-badge {
+            background: #1e2430;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #60a5fa;
+            border: 1px solid #2d3542;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #1e2430;
+            border-radius: 100px;
+            margin: 16px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            border-radius: 100px;
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        /* chapter list */
+        .chapters-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .subject-card.expanded .chapters-container {
+            max-height: 800px;
+        }
+
+        .chapter-list {
+            list-style: none;
+            margin-bottom: 16px;
+        }
+
+        .chapter-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #23262e;
+            animation: slideIn 0.3s ease-out;
+            gap: 8px;
+        }
+
+        .chapter-item:last-child {
+            border-bottom: none;
+        }
+
+        .chapter-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            cursor: pointer;
+            accent-color: #3b82f6;
+            transform: scale(1);
+            transition: transform 0.2s ease;
+        }
+
+        .chapter-item input[type="checkbox"]:hover {
+            transform: scale(1.1);
+        }
+
+        .chapter-item label {
+            flex: 1;
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            cursor: pointer;
+        }
+
+        .delete-chapter-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 1.2rem;
+            opacity: 0.5;
+            transition: all 0.2s ease;
+            padding: 0 4px;
+        }
+
+        .delete-chapter-btn:hover {
+            opacity: 1;
+            transform: scale(1.2);
+            color: #ff0000;
+        }
+
+        .add-chapter-btn {
+            background: transparent;
+            border: 1px dashed #3b82f6;
+            color: #60a5fa;
+            padding: 10px;
+            border-radius: 12px;
+            width: 100%;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+        }
+
+        .add-chapter-btn:hover {
+            background: rgba(59, 130, 246, 0.1);
+            border-style: solid;
+            transform: translateY(-2px);
+        }
+
+        /* mock section */
+        .mock-section {
+            background: #13161c;
+            border: 1px solid #23262e;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 32px;
+            animation: fadeIn 0.7s ease-out;
+        }
+
+        .mock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .mock-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px #3b82f6;
+        }
+
+        .secondary-btn {
+            background: #1e2430;
+            border: 1px solid #2d3542;
+            color: #e1e7f0;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .secondary-btn:hover {
+            border-color: #3b82f6;
+            background: #252b38;
+        }
+
+        .mock-form {
+            background: #0f1219;
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 24px;
+            display: none;
+            border: 1px solid #2d3542;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        .mock-form.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            background: #1a1f2b;
+            border: 1px solid #2d3542;
+            color: #e1e7f0;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .section-marks {
+            background: #0f1219;
+            border-radius: 16px;
+            padding: 16px;
+            margin: 16px 0;
+            border: 1px solid #2d3542;
+        }
+
+        .section-title {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .section-input {
+            background: #1a1f2b;
+            border: 1px solid #2d3542;
+            color: #e1e7f0;
+            padding: 8px 12px;
+            border-radius: 10px;
+            width: 100%;
+        }
+
+        .mock-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .mock-table th {
+            text-align: left;
+            padding: 16px 12px;
+            color: #94a3b8;
+            font-weight: 500;
+            font-size: 0.85rem;
+            border-bottom: 2px solid #23262e;
+        }
+
+        .mock-table td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #23262e;
+            color: #e1e7f0;
+        }
+
+        .mock-table tr {
+            transition: background 0.3s ease;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .mock-table tr:hover {
+            background: #1a1f2b;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 1.2rem;
+            opacity: 0.7;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .chart-container {
+            background: #13161c;
+            border: 1px solid #23262e;
+            border-radius: 24px;
+            padding: 24px;
+            margin-top: 24px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .chart-header h3 {
+            color: #f1f5f9;
+            font-size: 1.25rem;
+        }
+
+        .chart {
+            width: 100%;
+            height: 300px;
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            padding: 20px 0;
+        }
+
+        .bar-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bar {
+            width: 100%;
+            background: linear-gradient(180deg, #3b82f6, #2563eb);
+            border-radius: 8px 8px 0 0;
+            min-height: 4px;
+            transition: height 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            box-shadow: 0 -4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .bar-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            transform: rotate(-30deg);
+            white-space: nowrap;
+            margin-top: 8px;
+        }
+
+        .section-badge {
+            background: #1e2430;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            color: #60a5fa;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ MHCET Law Command Center</h1>
+            <div class="subtitle">
+                <span class="glow-dot"></span>
+                <span>5-Year LLB · With Chapter Delete · Dark Edition</span>
+            </div>
+        </div>
+
+        <div class="dashboard" id="dashboard"></div>
+        <div class="subjects-grid" id="subjectsContainer"></div>
+
+        <div class="mock-section">
+            <div class="mock-header">
+                <h2>
+                    <span>📊 Mock Test Analysis</span>
+                    <span class="section-badge" id="mockCount">0 tests</span>
+                </h2>
+                <button class="primary-btn" onclick="toggleMockForm()">
+                    <span>+</span> Add Mock Test
+                </button>
+            </div>
+
+            <div class="mock-form" id="mockForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Test Name</label>
+                        <input type="text" id="testName" placeholder="e.g., Mocks #5">
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="testDate">
+                    </div>
+                </div>
+
+                <div class="section-marks">
+                    <div class="section-title">
+                        <span>📌 Section-wise marks</span>
+                    </div>
+                    <div class="section-inputs" id="sectionInputs"></div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Total Marks (all sections)</label>
+                        <input type="number" id="totalMarks" placeholder="200" value="200">
+                    </div>
+                </div>
+
+                <button class="primary-btn" onclick="addMockTest()" style="width: 100%;">
+                    Save to tracker
+                </button>
+            </div>
+
+            <table class="mock-table" id="mockTable">
+                <thead>
+                    <tr>
+                        <th>Test</th>
+                        <th>Date</th>
+                        <th>Section scores</th>
+                        <th>Total</th>
+                        <th>%</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="mockTableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-header">
+                <h3>📈 Performance trend</h3>
+                <select class="secondary-btn" id="chartView" style="width: auto;" onchange="renderChart()">
+                    <option value="overall">Overall %</option>
+                    <option value="legal">Legal Aptitude</option>
+                    <option value="logical">Logical Reasoning</option>
+                    <option value="gk">GK & Current Affairs</option>
+                    <option value="english">English</option>
+                    <option value="math">Math</option>
+                </select>
+            </div>
+            <div class="chart" id="progressChart"></div>
+        </div>
+    </div>
+
+    <script>
+        const subjectSections = [
+            "Legal Aptitude",
+            "Logical Reasoning", 
+            "GK & Current Affairs",
+            "English",
+            "Mathematics"
+        ];
+
+        // Default chapters
+        const defaultChapters = {
+            "Legal Aptitude": [
+                "Legal propositions",
+                "Fact application", 
+                "Problem solving",
+                "Drawing conclusions"
+            ],
+            "Logical Reasoning": [
+                "Analogies",
+                "Completing arguments",
+                "Patterns",
+                "Logical links",
+                "Deductive reasoning"
+            ],
+            "GK & Current Affairs": [
+                "Ancient History",
+                "Medieval History", 
+                "Modern History",
+                "Geography",
+                "General Science",
+                "Economics",
+                "Civics",
+                "Current Affairs"
+            ],
+            "English": [
+                "Vocabulary",
+                "Idioms",
+                "One-word substitution", 
+                "Error spotting",
+                "Comprehension"
+            ],
+            "Mathematics": [
+                "Profit/Loss",
+                "Speed/Distance",
+                "Time/Work",
+                "Algebra",
+                "Average",
+                "Venn Diagrams"
+            ]
+        };
+
+        // Load or initialize chapters
+        let subjectChapters = JSON.parse(localStorage.getItem('subjectChapters')) || defaultChapters;
+        let mockTests = JSON.parse(localStorage.getItem('mockTests')) || [];
+
+        function initialize() {
+            renderSubjects();
+            renderDashboard();
+            renderMockTable();
+            renderChart();
+            updateMockCount();
+        }
+
+        function renderSubjects() {
+            const container = document.getElementById('subjectsContainer');
+            container.innerHTML = '';
+
+            Object.keys(subjectChapters).forEach((subjectName) => {
+                const chapters = subjectChapters[subjectName];
+                const card = document.createElement('div');
+                card.className = 'subject-card';
+
+                // Calculate progress
+                let completed = 0;
+                chapters.forEach((_, chapIdx) => {
+                    if (localStorage.getItem(`chk_${subjectName}_${chapIdx}`) === 'true') completed++;
+                });
+                const progress = chapters.length ? Math.round((completed / chapters.length) * 100) : 0;
+
+                // Build chapters HTML with delete buttons
+                let chaptersHTML = '';
+                chapters.forEach((chapter, chapIdx) => {
+                    const checked = localStorage.getItem(`chk_${subjectName}_${chapIdx}`) === 'true';
+                    chaptersHTML += `
+                        <li class="chapter-item">
+                            <input type="checkbox" id="chk_${subjectName}_${chapIdx}" 
+                                ${checked ? 'checked' : ''} 
+                                onchange="updateChapter('${subjectName}', ${chapIdx}, this.checked)">
+                            <label for="chk_${subjectName}_${chapIdx}">${chapter}</label>
+                            <button class="delete-chapter-btn" onclick="deleteChapter('${subjectName}', ${chapIdx})" title="Delete chapter">✕</button>
+                        </li>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="subject-header" onclick="toggleSubject(this)">
+                        <div class="subject-title">
+                            <h2>${subjectName}</h2>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="progress-indicator">
+                            <span class="progress-badge" id="progress_${subjectName}">${progress}%</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="progressBar_${subjectName}" style="width: ${progress}%"></div>
+                    </div>
+                    <div class="chapters-container">
+                        <ul class="chapter-list" id="list_${subjectName}">
+                            ${chaptersHTML}
+                        </ul>
+                        <button class="add-chapter-btn" onclick="addChapter('${subjectName}')">
+                            <span>+</span> Add new chapter
+                        </button>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function toggleSubject(header) {
+            const card = header.closest('.subject-card');
+            card.classList.toggle('expanded');
+        }
+
+        function addChapter(subjectName) {
+            const chapterName = prompt('Enter chapter name:');
+            if (!chapterName) return;
+
+            subjectChapters[subjectName].push(chapterName);
+            localStorage.setItem('subjectChapters', JSON.stringify(subjectChapters));
+            
+            renderSubjects();
+            updateOverallProgress();
+            renderDashboard();
+        }
+
+        function deleteChapter(subjectName, chapterIndex) {
+            if (confirm('Delete this chapter?')) {
+                // Remove from array
+                subjectChapters[subjectName].splice(chapterIndex, 1);
+                localStorage.setItem('subjectChapters', JSON.stringify(subjectChapters));
+                
+                // Remove checkbox state
+                localStorage.removeItem(`chk_${subjectName}_${chapterIndex}`);
+                
+                // Renumber remaining checkboxes
+                const chapters = subjectChapters[subjectName];
+                chapters.forEach((_, idx) => {
+                    const oldState = localStorage.getItem(`chk_${subjectName}_${idx + 1}`);
+                    if (oldState !== null) {
+                        localStorage.setItem(`chk_${subjectName}_${idx}`, oldState);
+                        localStorage.removeItem(`chk_${subjectName}_${idx + 1}`);
+                    }
+                });
+                
+                renderSubjects();
+                updateOverallProgress();
+                renderDashboard();
+            }
+        }
+
+        function updateChapter(subjectName, chapIdx, checked) {
+            localStorage.setItem(`chk_${subjectName}_${chapIdx}`, checked);
+            
+            // Update progress for this subject
+            const chapters = subjectChapters[subjectName];
+            let completed = 0;
+            chapters.forEach((_, idx) => {
+                if (localStorage.getItem(`chk_${subjectName}_${idx}`) === 'true') completed++;
+            });
+            const progress = Math.round((completed / chapters.length) * 100);
+            
+            document.getElementById(`progress_${subjectName}`).textContent = progress + '%';
+            document.getElementById(`progressBar_${subjectName}`).style.width = progress + '%';
+            
+            updateOverallProgress();
+            renderDashboard();
+        }
+
+        function updateOverallProgress() {
+            let totalChapters = 0;
+            let totalCompleted = 0;
+
+            Object.keys(subjectChapters).forEach(subject => {
+                const chapters = subjectChapters[subject];
+                totalChapters += chapters.length;
+                chapters.forEach((_, idx) => {
+                    if (localStorage.getItem(`chk_${subject}_${idx}`) === 'true') totalCompleted++;
+                });
+            });
+
+            return totalChapters ? Math.round((totalCompleted / totalChapters) * 100) : 0;
+        }
+
+        function renderDashboard() {
+            const overall = updateOverallProgress();
+            const avg = mockTests.length ? Math.round(mockTests.reduce((s,t) => s + t.percentage, 0) / mockTests.length) : 0;
+            const best = mockTests.length ? Math.max(...mockTests.map(t => t.percentage)) : 0;
+            const trend = mockTests.length > 1 ? 
+                (mockTests[mockTests.length-1].percentage - mockTests[0].percentage) : 0;
+
+            document.getElementById('dashboard').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">📚 Syllabus progress</div>
+                    <div class="stat-value">${overall}%</div>
+                    <div class="stat-trend">${overall < 30 ? '🌱 Just started' : overall < 60 ? '📈 Keep going' : '⚡ Strong'}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">📝 Mocks taken</div>
+                    <div class="stat-value">${mockTests.length}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">🎯 Average score</div>
+                    <div class="stat-value">${avg}%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">🏆 Best performance</div>
+                    <div class="stat-value">${best}%</div>
+                    <div class="stat-trend">${trend > 0 ? '↑ Improving' : trend < 0 ? '↓ Need focus' : '→ Steady'}</div>
+                </div>
+            `;
+        }
+
+        function toggleMockForm() {
+            const form = document.getElementById('mockForm');
+            form.classList.toggle('active');
+            
+            if (form.classList.contains('active')) {
+                renderSectionInputs();
+            }
+        }
+
+        function renderSectionInputs() {
+            const container = document.getElementById('sectionInputs');
+            container.innerHTML = subjectSections.map(section => `
+                <input type="number" class="section-input" 
+                    id="section_${section}" 
+                    placeholder="${section}" 
+                    min="0" 
+                    step="1">
+            `).join('');
+        }
+
+        function addMockTest() {
+            const name = document.getElementById('testName').value;
+            const date = document.getElementById('testDate').value;
+            const totalMarks = parseInt(document.getElementById('totalMarks').value);
+
+            if (!name || !date || !totalMarks) {
+                alert('Please fill test name, date and total marks');
+                return;
+            }
+
+            const sectionScores = {};
+            let totalScored = 0;
+            
+            subjectSections.forEach(section => {
+                const score = parseInt(document.getElementById(`section_${section}`)?.value) || 0;
+                sectionScores[section] = score;
+                totalScored += score;
+            });
+
+            if (totalScored === 0) {
+                alert('Please enter at least one section score');
+                return;
+            }
+
+            const percentage = Math.round((totalScored / totalMarks) * 100);
+
+            mockTests.push({
+                name,
+                date,
+                sectionScores,
+                totalScored,
+                totalMarks,
+                percentage,
+                id: Date.now()
+            });
+
+            mockTests.sort((a, b) => new Date(a.date) - new Date(b.date));
+            localStorage.setItem('mockTests', JSON.stringify(mockTests));
+
+            // Clear form
+            document.getElementById('testName').value = '';
+            document.getElementById('testDate').value = '';
+            document.getElementById('totalMarks').value = '200';
+            subjectSections.forEach(section => {
+                const el = document.getElementById(`section_${section}`);
+                if (el) el.value = '';
+            });
+
+            document.getElementById('mockForm').classList.remove('active');
+            
+            renderMockTable();
+            renderDashboard();
+            renderChart();
+            updateMockCount();
+        }
+
+        function deleteMockTest(id) {
+            mockTests = mockTests.filter(t => t.id !== id);
+            localStorage.setItem('mockTests', JSON.stringify(mockTests));
+            renderMockTable();
+            renderDashboard();
+            renderChart();
+            updateMockCount();
+        }
+
+        function renderMockTable() {
+            const tbody = document.getElementById('mockTableBody');
+            
+            if (mockTests.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:40px;">No mock tests added yet</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = mockTests.map(test => {
+                const sectionSummary = Object.entries(test.sectionScores || {})
+                    .filter(([_, score]) => score > 0)
+                    .map(([section, score]) => `${section.substring(0,3)}:${score}`)
+                    .join(' · ');
+
+                return `
+                    <tr>
+                        <td><strong>${test.name}</strong></td>
+                        <td>${test.date}</td>
+                        <td><small>${sectionSummary}</small></td>
+                        <td>${test.totalScored}/${test.totalMarks}</td>
+                        <td><span class="progress-badge" style="background:#1e293b;">${test.percentage}%</span></td>
+                        <td>
+                            <button class="delete-btn" onclick="deleteMockTest(${test.id})">✕</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderChart() {
+            const chart = document.getElementById('progressChart');
+            const view = document.getElementById('chartView')?.value || 'overall';
+
+            if (mockTests.length === 0) {
+                chart.innerHTML = '<div style="width:100%; text-align:center; color:#64748b; padding:40px;">📊 Add mock tests to see your improvement graph</div>';
+                return;
+            }
+
+            let values = [];
+            if (view === 'overall') {
+                values = mockTests.map(t => t.percentage);
+            } else {
+                const sectionMap = {
+                    'legal': 'Legal Aptitude',
+                    'logical': 'Logical Reasoning',
+                    'gk': 'GK & Current Affairs',
+                    'english': 'English',
+                    'math': 'Mathematics'
+                };
+                const sectionName = sectionMap[view];
+                values = mockTests.map(t => {
+                    const score = t.sectionScores?.[sectionName] || 0;
+                    const total = t.totalMarks;
+                    return Math.round((score / total) * 100);
+                });
+            }
+
+            const maxValue = Math.max(...values, 30);
+
+            chart.innerHTML = mockTests.map((test, i) => {
+                const height = (values[i] / maxValue) * 250;
+                return `
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: ${height}px; animation: slideUp 1s ease-out;"></div>
+                        <span class="bar-label">${values[i]}%</span>
+                        <small style="color:#64748b;">${test.name}</small>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateMockCount() {
+            document.getElementById('mockCount').textContent = mockTests.length + ' tests';
+        }
+
+        window.onload = initialize;
+    </script>
+</body>
+</html>
